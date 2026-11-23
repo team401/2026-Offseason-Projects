@@ -9,17 +9,12 @@ public enum ArmTestMode implements TestModeDescription {
     ArmVoltageTuning("Voltage"),
     ArmCurrentTuning("Current"),
     ArmClosedLoopTuning("Closed Loop"),
-    ArmPhoenixTuning("Phoenix"),
-    None;
+    ArmPhoenixTuning("Phoenix");
 
     private final String description;
 
     ArmTestMode(String description) {
         this.description = description;
-    }
-
-    PivotTestMode(){
-        this.description = name();
     }
 
     @Override

@@ -1,6 +1,12 @@
 package first.subsystems;
 
 import static org.wpilib.units.Units.Radians;
+
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.internal.DriverStationBackend;
+import org.wpilib.system.RobotController;
+
 import static org.wpilib.units.Units.Degrees;
 
 import org.wpilib.units.measure.Angle;
@@ -16,15 +22,12 @@ import coppercore.wpilib_interface.MonitoredSubsystem;
 import coppercore.wpilib_interface.tuning.TestModeManager;
 import coppercore.wpilib_interface.subsystems.motors.MotorIO;
 import coppercore.wpilib_interface.subsystems.motors.MotorInputsAutoLogged;
-import edu.wpi.first.wpilibj.DriverStation;
 
 import org.wpilib.units.Units;
 
 public class ArmSubsystem extends MonitoredSubsystem{
     
     TestModeManager<ArmTestMode> armTestModeManager = new TestModeManager<ArmTestMode>("Arm", ArmTestMode.class);
-
-    StateMachine<ArmSubsystem> stateMachine; 
 
     protected MotorIO armMotorIO;
 
@@ -33,11 +36,9 @@ public class ArmSubsystem extends MonitoredSubsystem{
     protected Angle targetArmAngle = Degrees.zero();
     protected Voltage holdVoltage = null; 
 
-    private ArmDependencies dependencies = new ArmDependencies();
+    // private ArmDependencies dependencies = new ArmDependencies();
 
     boolean shouldBeInTestMode = false;
-
-
 
     private final StateMachine<ArmSubsystem> stateMachine;
 
@@ -177,11 +178,11 @@ public class ArmSubsystem extends MonitoredSubsystem{
             .transitionTo(controlToPositionState);
         
         waitForButtonState
-            .when(DriverStation::isEnabled, "When robot is enabled and button has not been pressed")
+            .when(arm -> DriverStationBackend.isEnabled(), "When robot is enabled and button has not been pressed")
             .transitionTo(homingWaitForMovementState);
 
         homingWaitForMovementState
-            .when(DriverStation::isDisabled, "When robot is disabled during homing")
+            .when(arm -> DriverStationBackend.isDisabled(), "When robot is disabled during homing")
             .transitionTo(waitForButtonState);
 
         homingWaitForMovementState
@@ -193,7 +194,7 @@ public class ArmSubsystem extends MonitoredSubsystem{
             .transitionTo(homingDoneState);
 
         homingWaitForStopMovingState
-            .when(DriverStation::isDisabled, "When robot is disabled during homing")
+            .when(arm -> DriverStationBackend.isDisabled(), "When robot is disabled during homing")
             .transitionTo(waitForButtonState);
         
         homingWaitForStopMovingState
@@ -205,6 +206,7 @@ public class ArmSubsystem extends MonitoredSubsystem{
             .transitionTo(controlToPositionState);
         
         this.stateMachine.setState(waitForButtonState);
+
         StateMachineDump.write("arm", this.stateMachine);
     }
 
@@ -232,12 +234,31 @@ public class ArmSubsystem extends MonitoredSubsystem{
 
     /** Stow away the arm */
     public void stow(){
-        //TODO: Implement Method
+        setTargetArmAngle(JsonConstants.armConstants.stowPositionAngle);
     }
 
     /** Deploy the arm */
     public void deploy(){
-        //TODO: Implement Method
+        setTargetArmAngle(JsonConstants.armConstants.armPostitionAngle);
+        holdVoltage = JsonConstants.armConstants.armVoltageWhenStart;
+    }
+
+    protected void setPositionIfOutsideRange(){
+        if (armInputs.positionRadians < JsonConstants.armConstants.minArmAngle.in(Radians) - Radians.of(0.05)){
+            armMotorIO.setCurrentPosition(JsonConstants.armConstants.minArmAngle);
+        } 
+        else if(armInputs.positionRadians > JsonConstants.armConstants.maxArmAngle.in(Radians) + Radians.of(0.05)){
+            armMotorIO.setCurrentPosition(JsonConstants.armConstants.maxArmAngle);
+        }
+    }
+
+    //TODO: This might not work
+    protected void applyHoldVoltage(){
+        armMotorIO.controlOpenLoopVoltage(holdVoltage);
+    }
+
+    protected void controlToTargetArmAngle(){
+        armMotorIO.controlToPositionUnprofiled(this.targetArmAngle);
     }
 
     /** Switch Test Mode on if it is off and off if it is on */
@@ -251,5 +272,16 @@ public class ArmSubsystem extends MonitoredSubsystem{
     public boolean isInTestMode(){
         return this.shouldBeInTestMode;
     }
+
+    @Override
+    public void monitoredPeriodic() {
+        armMotorIO.updateInputs(armInputs);
+
+        Logger.processInputs("Arm/Inputs", armInputs);
+        Logger.recordOutput("Arm/State", this.stateMachine.getCurrentState().getName());
+        
+        this.stateMachine.periodic();        
+    }
+
 
 }
