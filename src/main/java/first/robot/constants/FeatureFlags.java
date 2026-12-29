@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.Logger;
  */
 public class FeatureFlags {
   public final Boolean useElevatorProject = true;
+  public final Boolean useArmProject = true;
   public final Boolean useHomingSwitch = false;
   public final Boolean useTuningServer = false;
   @JSONExclude public static final Boolean usePhoenixDiagnosticServer = false;
@@ -27,6 +28,7 @@ public class FeatureFlags {
     System.out.println(" - logPeriodicTiming: " + logPeriodicTiming);
 
     Logger.recordOutput("FeatureFlags/useElevatorProject", useElevatorProject);
+    Logger.recordOutput("FeatureFlags/useArmProject", useArmProject);
     Logger.recordOutput("FeatureFlags/useHomingSwitch", useHomingSwitch);
     Logger.recordOutput("FeatureFlags/useTuningServer", useTuningServer);
     Logger.recordOutput("FeatureFlags/usePhoenixDiagnosticServer", usePhoenixDiagnosticServer);

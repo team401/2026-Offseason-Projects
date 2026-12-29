@@ -7,14 +7,14 @@
 
 package first.robot;
 
+import frc.robot.BuildConstants;
 import org.littletonrobotics.junction.LogFileUtil;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
-
-import frc.robot.BuildConstants;
+import org.wpilib.command2.CommandScheduler;
 
 public class Robot extends LoggedRobot {
   public Robot() {
@@ -80,7 +80,9 @@ public class Robot extends LoggedRobot {
 
   /** This function is called once each time the robot enters utility mode. */
   @Override
-  public void utilityInit() {}
+  public void utilityInit() {
+    CommandScheduler.getInstance().cancelAll();
+  }
 
   /** This function is called periodically during utility mode. */
   @Override

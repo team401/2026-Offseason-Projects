@@ -1,7 +1,6 @@
 package first.subsystems;
 
 import coppercore.controls.state_machine.StateMachine;
-import first.subsystems.Constants;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;

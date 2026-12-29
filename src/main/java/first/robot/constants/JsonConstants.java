@@ -31,6 +31,8 @@ public class JsonConstants {
     featureFlags = jsonHandler.getObject(new FeatureFlags(), "FeatureFlags.json");
     canBusAssignment = jsonHandler.getObject(new CANBusAssignment(), "CANBusAssignment.json");
     elevatorConstants = jsonHandler.getObject(new ElevatorConstants(), "ElevatorConstants.json");
+    armConstants = jsonHandler.getObject(new ArmConstants(), "ArmConstants.json");
+    robotInfo = jsonHandler.getObject(new RobotInfo(), "RobotConstant.json");
 
     controllers =
         jsonHandler.getObject(new Controllers(), operatorConstants.controllerBindingsFile);
@@ -44,4 +46,6 @@ public class JsonConstants {
   public static Controllers controllers;
   public static OperatorConstants operatorConstants;
   public static ElevatorConstants elevatorConstants;
+  public static ArmConstants armConstants;
+  public static RobotInfo robotInfo;
 }
